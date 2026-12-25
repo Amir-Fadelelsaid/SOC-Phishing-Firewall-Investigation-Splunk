@@ -1,14 +1,21 @@
-# SOC-Phishing-Firewall-Investigation-Splunk
-SOC analyst simulation investigating phishing via splunk log correlation
+# Splunk investigation · Phishing and a blocked connection
 
-SOC Analyst Simulation: Phishing & Firewall Investigation (Splunk SIEM)
+**Disposition — True positive, closed without escalation in the simulation.** The firewall recorded an attempt to reach a blacklisted URL. The reviewed traffic showed a block and no successful connection to that destination.
 
-You worked through a batch of security alerts in Splunk — three phishing-related alerts and one firewall alert — and correctly classified each one as a true or false positive, including catching a genuine false positive in the mix.
+## Case notes
 
-For the highest-severity case (a "blacklisted URL blocked by firewall" alert), you:
+I triaged three phishing alerts and one firewall alert. The key question was whether the user reached the flagged destination. I matched the email indicator to outbound activity from the affected source IP and checked the firewall action. A separate benign search did not match the incident.
 
-Triaged the inbound phishing email that flagged a suspicious link
-Ran a Splunk query correlating all outbound traffic from the affected source IP to see what actually happened
-Found that the malicious link was blocked by the firewall before any connection succeeded, and separately confirmed an unrelated benign search wasn't part of the incident
-Classified the alert as a true positive, since the user's system did attempt to reach a blacklisted URL — but correctly determined escalation wasn't needed, since the firewall stopped it before any compromise occurred
-Wrote a full SOC-style incident report documenting the IOCs (malicious URL, source/destination IPs, protocol, port, rule triggered) and recommended remediation steps (keep blacklist/threat intel feeds current, reinforce user awareness training, monitor for repeat attempts)
+| Decision | Reason |
+| --- | --- |
+| Keep the alert as a true positive | The connection attempt occurred even though the control worked. |
+| Exclude the unrelated search | Activity from the same source alone was insufficient to link it to the phishing URL. |
+| Close within the exercise | The reviewed events showed no successful connection. Endpoint compromise outside that window remains unassessed. |
+
+**Simulation records** · [Capture 1](IMG_5434.png) · [Capture 2](IMG_5435.png) · [Capture 3](IMG_5436.png) · [Capture 4](IMG_5437.png) · [Capture 5](IMG_5438.png)
+
+## Repeat the traffic review
+
+[Example SPL](queries/outbound.spl) uses a documentation IP and sample field names. Set the time picker around the email event, substitute the source IP and map the index and fields to the firewall feed. Compare the destination, URL, port and action across rows. Inspect raw events before treating a missing URL as unrelated.
+
+Escalate for an allowed connection to the same indicator, suspicious endpoint activity or evidence of credential submission. Record timestamps and matching indicators in the case notes.

@@ -1,0 +1,5 @@
+index=firewall src_ip="192.0.2.10"
+| fillnull value="unknown" dest_ip url dest_port transport action rule
+| stats count min(_time) AS first_seen max(_time) AS last_seen BY dest_ip url dest_port transport action rule
+| sort 0 first_seen
+| convert ctime(first_seen) ctime(last_seen)
