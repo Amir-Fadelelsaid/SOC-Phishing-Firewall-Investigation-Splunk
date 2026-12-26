@@ -1,0 +1,5 @@
+index=firewall earliest=-60m latest=now action="blocked"
+| bin _time span=5m
+| stats count AS blocks dc(dest_ip) AS destinations BY _time src_ip
+| where blocks>=5 AND destinations>=3
+| sort 0 - blocks

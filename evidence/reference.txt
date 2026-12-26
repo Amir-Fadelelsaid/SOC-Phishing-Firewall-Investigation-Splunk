@@ -1,0 +1,11 @@
+test_latest_prior_block (__main__.FirewallCases.test_latest_prior_block) ... ok
+test_no_prior_block (__main__.FirewallCases.test_no_prior_block) ... ok
+test_repeated_blocks (__main__.FirewallCases.test_repeated_blocks) ... ok
+test_single_destination (__main__.FirewallCases.test_single_destination) ... ok
+test_ten_minute_limit (__main__.FirewallCases.test_ten_minute_limit) ... ok
+test_unrelated_traffic (__main__.FirewallCases.test_unrelated_traffic) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

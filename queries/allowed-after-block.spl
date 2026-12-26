@@ -1,0 +1,8 @@
+index=firewall earliest=-70m latest=now (action="blocked" OR action="allowed")
+| where isnotnull(src_ip) AND isnotnull(dest_ip) AND isnotnull(dest_port) AND isnotnull(transport)
+| eval action=lower(action)
+| sort 0 + _time + action
+| streamstats current=f max(eval(if(action="blocked",_time,null()))) AS last_block BY src_ip dest_ip dest_port transport
+| where action="allowed" AND _time>last_block AND _time-last_block<=600 AND _time>=relative_time(now(),"-60m")
+| eval delay_seconds=_time-last_block
+| table _time src_ip dest_ip dest_port transport delay_seconds url rule

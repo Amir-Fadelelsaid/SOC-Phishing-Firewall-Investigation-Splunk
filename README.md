@@ -19,3 +19,20 @@ I triaged three phishing alerts and one firewall alert. The key question was whe
 [Example SPL](queries/outbound.spl) uses a documentation IP and sample field names. Set the time picker around the email event, substitute the source IP and map the index and fields to the firewall feed. Compare the destination, URL, port and action across rows. Inspect raw events before treating a missing URL as unrelated.
 
 Escalate for an allowed connection to the same indicator, suspicious endpoint activity or evidence of credential submission. Record timestamps and matching indicators in the case notes.
+
+## Follow-up detections
+
+| Search | Trigger | Triage |
+| --- | --- | --- |
+| [Allowed after a block](queries/allowed-after-block.spl) | A later allow within ten minutes for the same source, destination, destination port and transport | Compare URLs, rule changes and endpoint logs. Shared hosting can put unrelated URLs on the same IP. |
+| [Repeated blocks](queries/repeated-blocks.spl) | At least five blocks across three or more destination IPs from one source in a fixed five-minute bucket | Review automated retries, web filtering and shared source addresses. |
+
+Map the index, field names and action values to the firewall feed. The correlation search expects normalized blocked and allowed actions. It sorts the prior 70 minutes and reports allows in the last hour. Limit high-volume searches to the relevant source and check streamstats limits before using them for alerts. Both searches are follow-ups to the simulation.
+
+### Check the decision rules locally
+
+```sh
+python3 tests/check_cases.py
+```
+
+[Six synthetic cases](tests/check_cases.py) exercise the thresholds and exclusions using a separate Python reference implementation. [Local results](evidence/reference.txt) cover normalized events inside the search horizon. The Python checks do not parse or execute SPL. Validate field mappings, search limits and event timing in Splunk before operational use.
